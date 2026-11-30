@@ -1,0 +1,21 @@
+{
+  "name": "@team-web/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dev": "tsc -b && node --watch dist/server.js",
+    "start": "node dist/server.js",
+    "seed": "node dist/seed.js"
+  },
+  "dependencies": {
+    "@team-web/contract": "0.1.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4"
+  }
+}
