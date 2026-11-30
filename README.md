@@ -1,25 +1,45 @@
-# AI_THUC_CHIEN_2026 — Team Intro Website + Admin CMS
+# AI_THUC_CHIEN_2026 — Team Intro Website & Admin CMS
 
-Repository thực hành quy trình **open-sdlc-skills** (PRD → Architecture Design → Sprint Delivery → Implementation & QA → Release Verification), đồng bộ với GitHub Project #4 (`AI_THUC_CHIEN`).
+Website giới thiệu đội ngũ 4 thành viên (`PM`, `BA`, `FE`, `BE`) kèm **Admin CMS (`/admin`)**, **Backend CRUD API + SQLite (`node:sqlite`)**, **Shared Zod Contract (`@team-web/contract`)**, và **Playwright E2E Gate**.
 
-- **GitHub Project:** https://github.com/users/xuansinh4567-web/projects/4
-- **Repository:** https://github.com/xuansinh4567-web/AI_THUC_CHIEN_2026
-- **Liên hệ Team:** `xuansinh4567@gmail.com`
+## Kiến trúc Monorepo
 
-## Tài liệu SDLC
+- `packages/contract` (`@team-web/contract`): Shared Zod schemas & 4 seeded members (`SEED_MEMBERS`, contact email `xuansinh4567@gmail.com`).
+- `apps/api` (`@team-web/api`): Node 24 LTS HTTP REST API + `node:sqlite` + auto-seeding + optional `ADMIN_PASSCODE` (`x-admin-key`).
+- `apps/web` (`@team-web/web`): Next.js 15 App Router + React 19 + Tailwind CSS v4 (`/`, `/members/[id]`, `/admin`).
+- `e2e/`: Playwright E2E happy-path suite + `e2e/E2E-REPORT.md`.
 
-| Giai đoạn | Artifact | Trạng thái |
-|---|---|---|
-| Input (Stakeholder) | [`docs/product/user-story-team-website.md`](docs/product/user-story-team-website.md) | Source brief |
-| 1. Define (`/product-define`) | [`docs/product/team-website.md`](docs/product/team-website.md) | `accepted` (đã chốt Q1–Q5) |
-| 2. Design (`/architect-design`) | [`docs/architecture/team-website.md`](docs/architecture/team-website.md) | `accepted` |
-| 3. Plan (`/pm-sprint-delivery`) | Umbrella `#8` · Verification `#1` | Đang triển khai Sprint `Iteration` |
-| 4. Build (`/engineer-implement`) | [`packages/contract`](packages/contract) | `S0` (`#2`) hoàn tất: Zod schema + Seeding data 4 thành viên (`PM`, `BA`, `FE`, `BE`) |
-
-## Kiểm thử nhanh (Local)
+## Chạy local
 
 ```bash
 npm install
+npm run build
+npm run seed
+```
+
+Mở 2 terminal:
+
+```bash
+# Terminal 1: Backend API (http://localhost:4000)
+npm --workspace=@team-web/api run start
+
+# Terminal 2: Frontend Web (http://localhost:3000)
+npm --workspace=@team-web/web run start
+```
+
+## Kiểm thử & Chất lượng
+
+```bash
 npm run typecheck
 npm test
+npm run test:e2e
 ```
+
+## Chạy bằng Docker Compose
+
+```bash
+docker compose up --build
+```
+
+- Web UI: `http://localhost:3000`
+- API Health: `http://localhost:4000/api/health`
