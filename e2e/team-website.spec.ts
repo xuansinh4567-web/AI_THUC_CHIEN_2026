@@ -78,11 +78,11 @@ test.describe("Team Website MVP Happy-Path E2E (AC1-AC5)", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.getByRole("link", { name: /xem chi tiết mai xuân sinh/i }).click();
     await expect(page).toHaveURL(/\/members\/be-xuan-sinh$/);
-    await expect(page.getByRole("heading", { name: "Mai Xuân Sinh" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Mai Xuân Sinh", exact: true })).toBeVisible();
     await snap(page, "member-detail", "01-detail-desktop.png");
 
     await page.reload();
-    await expect(page.getByRole("heading", { name: "Mai Xuân Sinh" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Mai Xuân Sinh", exact: true })).toBeVisible();
 
     await page.setViewportSize({ width: 375, height: 812 });
     const detailMobileOverflow = await page.evaluate(

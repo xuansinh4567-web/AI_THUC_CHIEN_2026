@@ -1,16 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
+  Database,
   Edit3,
   KeyRound,
+  Layers,
+  Mail,
   Plus,
   RefreshCw,
   Trash2,
+  Users,
   X,
 } from "lucide-react";
 import {
@@ -120,6 +124,8 @@ export function AdminDashboard() {
     void load();
   }, [load]);
 
+  const activeRolesCount = useMemo(() => new Set(members.map((m) => m.role)).size, [members]);
+
   function openCreate() {
     setEditingId(null);
     setForm(emptyForm());
@@ -183,10 +189,7 @@ export function AdminDashboard() {
         setMembers((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
         setFeedback({ type: "success", text: `Đã cập nhật hồ sơ "${updated.name}".` });
       } else {
-        const created = await createMember(
-          CreateMemberInputSchema.parse(payload),
-          adminKey,
-        );
+        const created = await createMember(CreateMemberInputSchema.parse(payload), adminKey);
         setMembers((prev) => [...prev, created]);
         setFeedback({ type: "success", text: `Đã thêm thành viên "${created.name}".` });
       }
@@ -219,21 +222,29 @@ export function AdminDashboard() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      {/* Header Row */}
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:underline"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Về trang chủ</span>
-          </Link>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0b1c30] shadow-2xs transition hover:border-blue-300 hover:text-[#1d4ed8]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Về trang chủ</span>
+            </Link>
+            <span className="font-mono text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+              [ ADMIN CONSOLE // CORE PERSISTENCE ]
+            </span>
+          </div>
+
+          <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-[#0b1c30] sm:text-4xl">
             Admin CMS — Quản lý thành viên
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Thêm, chỉnh sửa hoặc xóa hồ sơ thành viên; thay đổi đồng bộ ngay với SQLite và trang chủ.
+          <p className="mt-1.5 text-sm text-[#434655] sm:text-base">
+            Quản lý thông tin các trụ cột kỹ thuật studio. Dữ liệu đồng bộ và lưu bền vững trực
+            tiếp vào SQLite.
           </p>
         </div>
 
@@ -252,18 +263,66 @@ export function AdminDashboard() {
               value={adminKey}
               onChange={(e) => setAdminKey(e.target.value)}
               placeholder="Admin key (nếu bật)"
-              className="w-44 rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-9 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+              className="w-48 rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-9 font-mono text-xs text-[#0b1c30] placeholder:text-slate-400 focus:border-[#1d4ed8] focus:outline-none"
             />
           </div>
 
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-800"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#1d4ed8] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0037b0]"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Thêm thành viên</span>
           </button>
+        </div>
+      </div>
+
+      {/* KPI Summary Strip */}
+      <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-xs text-slate-500">
+            <span className="font-mono font-semibold uppercase">Tổng số thành viên</span>
+            <Users className="h-4 w-4 text-[#1d4ed8]" aria-hidden="true" />
+          </div>
+          <div className="mt-2 font-display text-2xl font-extrabold text-[#0b1c30]">
+            {String(members.length).padStart(2, "0")}{" "}
+            <span className="text-sm font-medium text-slate-500">hồ sơ</span>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-xs text-slate-500">
+            <span className="font-mono font-semibold uppercase">Cơ cấu chuyên môn</span>
+            <Layers className="h-4 w-4 text-indigo-600" aria-hidden="true" />
+          </div>
+          <div className="mt-2 font-display text-2xl font-extrabold text-[#0b1c30]">
+            {activeRolesCount}/4{" "}
+            <span className="font-mono text-xs font-medium text-slate-500">PM · BA · FE · BE</span>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-xs text-slate-500">
+            <span className="font-mono font-semibold uppercase">Lưu trữ dữ liệu</span>
+            <Database className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+          </div>
+          <div className="mt-2 font-display text-xl font-extrabold text-[#0b1c30]">
+            SQLite Engine{" "}
+            <span className="ml-1 rounded bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-700">
+              WAL Mode
+            </span>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
+          <div className="flex items-center justify-between text-xs text-slate-500">
+            <span className="font-mono font-semibold uppercase">Email liên hệ mặc định</span>
+            <Mail className="h-4 w-4 text-amber-600" aria-hidden="true" />
+          </div>
+          <div className="mt-2.5 truncate font-mono text-xs font-bold text-[#0b1c30]">
+            {TEAM_CONTACT_EMAIL}
+          </div>
         </div>
       </div>
 
@@ -295,16 +354,21 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {/* Editor Drawer / Form Panel */}
+      {/* Editor Panel */}
       {editorMode !== "closed" && (
         <section
           aria-label={editorMode === "edit" ? "Chỉnh sửa thành viên" : "Thêm thành viên mới"}
           className="mt-6 rounded-3xl border border-blue-200 bg-white p-6 shadow-sm sm:p-8"
         >
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-            <h2 className="text-lg font-bold text-slate-900">
-              {editorMode === "edit" ? "Chỉnh sửa hồ sơ thành viên" : "Thêm thành viên mới"}
-            </h2>
+            <div>
+              <span className="font-mono text-[10px] font-semibold tracking-wider text-[#1d4ed8] uppercase">
+                Studio Profile Schema
+              </span>
+              <h2 className="mt-0.5 font-display text-lg font-bold text-[#0b1c30]">
+                {editorMode === "edit" ? "Chỉnh sửa hồ sơ thành viên" : "Thêm thành viên mới"}
+              </h2>
+            </div>
             <button
               type="button"
               onClick={() => setEditorMode("closed")}
@@ -326,7 +390,7 @@ export function AdminDashboard() {
 
           <form onSubmit={handleSubmit} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="member-name" className="block text-sm font-semibold text-slate-700">
+              <label htmlFor="member-name" className="block font-mono text-xs font-semibold text-slate-600 uppercase">
                 Họ và tên *
               </label>
               <input
@@ -335,19 +399,19 @@ export function AdminDashboard() {
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 placeholder="Ví dụ: Nguyễn Văn A"
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#f8f9ff] px-3.5 py-2.5 text-sm text-[#0b1c30] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="member-role" className="block text-sm font-semibold text-slate-700">
+              <label htmlFor="member-role" className="block font-mono text-xs font-semibold text-slate-600 uppercase">
                 Vai trò *
               </label>
               <select
                 id="member-role"
                 value={form.role}
                 onChange={(e) => setForm((f) => ({ ...f, role: e.target.value as Role }))}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#f8f9ff] px-3.5 py-2.5 text-sm text-[#0b1c30] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
               >
                 {ROLES.map((r) => (
                   <option key={r} value={r}>
@@ -358,7 +422,7 @@ export function AdminDashboard() {
             </div>
 
             <div>
-              <label htmlFor="member-email" className="block text-sm font-semibold text-slate-700">
+              <label htmlFor="member-email" className="block font-mono text-xs font-semibold text-slate-600 uppercase">
                 Email liên hệ *
               </label>
               <input
@@ -366,12 +430,12 @@ export function AdminDashboard() {
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#f8f9ff] px-3.5 py-2.5 font-mono text-sm text-[#0b1c30] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="member-avatar" className="block text-sm font-semibold text-slate-700">
+              <label htmlFor="member-avatar" className="block font-mono text-xs font-semibold text-slate-600 uppercase">
                 Avatar URL *
               </label>
               <input
@@ -379,12 +443,12 @@ export function AdminDashboard() {
                 type="text"
                 value={form.avatarUrl}
                 onChange={(e) => setForm((f) => ({ ...f, avatarUrl: e.target.value }))}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#f8f9ff] px-3.5 py-2.5 font-mono text-sm text-[#0b1c30] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label htmlFor="member-bio" className="block text-sm font-semibold text-slate-700">
+              <label htmlFor="member-bio" className="block font-mono text-xs font-semibold text-slate-600 uppercase">
                 Giới thiệu ngắn * (tối thiểu 10 ký tự)
               </label>
               <textarea
@@ -393,12 +457,12 @@ export function AdminDashboard() {
                 value={form.bio}
                 onChange={(e) => setForm((f) => ({ ...f, bio: e.target.value }))}
                 placeholder="Mô tả ngắn vai trò và thế mạnh chuyên môn..."
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#f8f9ff] px-3.5 py-2.5 text-sm text-[#0b1c30] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="member-skills" className="block text-sm font-semibold text-slate-700">
+              <label htmlFor="member-skills" className="block font-mono text-xs font-semibold text-slate-600 uppercase">
                 Kỹ năng * (phân cách bởi dấu phẩy)
               </label>
               <input
@@ -407,12 +471,12 @@ export function AdminDashboard() {
                 value={form.skillsText}
                 onChange={(e) => setForm((f) => ({ ...f, skillsText: e.target.value }))}
                 placeholder="React, TypeScript, Tailwind CSS"
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#f8f9ff] px-3.5 py-2.5 text-sm text-[#0b1c30] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="member-exp" className="block text-sm font-semibold text-slate-700">
+              <label htmlFor="member-exp" className="block font-mono text-xs font-semibold text-slate-600 uppercase">
                 Kinh nghiệm * (mỗi dòng 1 ý)
               </label>
               <textarea
@@ -421,15 +485,12 @@ export function AdminDashboard() {
                 value={form.experienceText}
                 onChange={(e) => setForm((f) => ({ ...f, experienceText: e.target.value }))}
                 placeholder="3+ năm phát triển ứng dụng web..."
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#f8f9ff] px-3.5 py-2.5 text-sm text-[#0b1c30] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="member-linkedin"
-                className="block text-sm font-semibold text-slate-700"
-              >
+              <label htmlFor="member-linkedin" className="block font-mono text-xs font-semibold text-slate-600 uppercase">
                 LinkedIn URL (tùy chọn)
               </label>
               <input
@@ -438,12 +499,12 @@ export function AdminDashboard() {
                 value={form.linkedin}
                 onChange={(e) => setForm((f) => ({ ...f, linkedin: e.target.value }))}
                 placeholder="https://linkedin.com/in/..."
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#f8f9ff] px-3.5 py-2.5 text-sm text-[#0b1c30] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="member-github" className="block text-sm font-semibold text-slate-700">
+              <label htmlFor="member-github" className="block font-mono text-xs font-semibold text-slate-600 uppercase">
                 GitHub URL (tùy chọn)
               </label>
               <input
@@ -452,12 +513,12 @@ export function AdminDashboard() {
                 value={form.github}
                 onChange={(e) => setForm((f) => ({ ...f, github: e.target.value }))}
                 placeholder="https://github.com/..."
-                className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-[#f8f9ff] px-3.5 py-2.5 text-sm text-[#0b1c30] focus:border-[#1d4ed8] focus:bg-white focus:outline-none"
               />
             </div>
 
-            <div className="sm:col-span-2 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-3">
-              <div className="sm:col-span-3 text-xs font-bold tracking-wider text-slate-500 uppercase">
+            <div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200/80 bg-[#f8f9ff] p-4 sm:col-span-2 sm:grid-cols-3">
+              <div className="font-mono text-[11px] font-bold tracking-wider text-slate-500 uppercase sm:col-span-3">
                 Dự án tiêu biểu (tùy chọn)
               </div>
               <input
@@ -466,7 +527,7 @@ export function AdminDashboard() {
                 value={form.projectTitle}
                 onChange={(e) => setForm((f) => ({ ...f, projectTitle: e.target.value }))}
                 placeholder="Tên dự án"
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
               />
               <input
                 aria-label="Vai trò trong dự án"
@@ -474,7 +535,7 @@ export function AdminDashboard() {
                 value={form.projectRole}
                 onChange={(e) => setForm((f) => ({ ...f, projectRole: e.target.value }))}
                 placeholder="Vai trò (vd: Lead FE)"
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
               />
               <input
                 aria-label="Tóm tắt dự án"
@@ -482,7 +543,7 @@ export function AdminDashboard() {
                 value={form.projectSummary}
                 onChange={(e) => setForm((f) => ({ ...f, projectSummary: e.target.value }))}
                 placeholder="Kết quả / mô tả ngắn"
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
               />
             </div>
 
@@ -490,14 +551,14 @@ export function AdminDashboard() {
               <button
                 type="button"
                 onClick={() => setEditorMode("closed")}
-                className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-[#0b1c30] hover:bg-slate-50"
               >
                 Hủy
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-800 disabled:opacity-60"
+                className="rounded-xl bg-[#1d4ed8] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0037b0] disabled:opacity-60"
               >
                 {submitting
                   ? "Đang lưu..."
@@ -526,7 +587,7 @@ export function AdminDashboard() {
             <button
               type="button"
               onClick={() => setPendingDelete(null)}
-              className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-[#0b1c30] hover:bg-slate-50"
             >
               Hủy
             </button>
@@ -542,8 +603,17 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {/* Members List */}
+      {/* Members Table */}
       <section className="mt-8">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-display text-lg font-bold text-[#0b1c30]">
+            Danh sách nhân sự studio ({members.length} thành viên)
+          </h2>
+          <span className="hidden font-mono text-xs text-slate-500 sm:inline">
+            SQLite Driver: active_sync
+          </span>
+        </div>
+
         {loading && (
           <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
             Đang tải danh sách thành viên...
@@ -551,10 +621,7 @@ export function AdminDashboard() {
         )}
 
         {!loading && loadError && (
-          <div
-            role="alert"
-            className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center"
-          >
+          <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center">
             <p className="text-sm font-medium text-rose-800">{loadError}</p>
             <button
               type="button"
@@ -574,21 +641,25 @@ export function AdminDashboard() {
         )}
 
         {!loading && !loadError && members.length > 0 && (
-          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
+          <div className="overflow-hidden rounded-3xl border border-slate-200/85 bg-white shadow-xs">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[600px] border-collapse text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-bold tracking-wider text-slate-500 uppercase">
+              <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+                <thead className="border-b border-slate-200 bg-[#f8f9ff] font-mono text-[11px] font-bold tracking-wider text-slate-500 uppercase">
                   <tr>
-                    <th className="px-5 py-3.5">Thành viên</th>
+                    <th className="px-5 py-3.5">ID</th>
+                    <th className="px-4 py-3.5">Thành viên</th>
                     <th className="px-4 py-3.5">Vai trò</th>
-                    <th className="px-4 py-3.5">Kỹ năng</th>
+                    <th className="px-4 py-3.5">Kỹ năng tiêu biểu</th>
                     <th className="px-5 py-3.5 text-right">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {members.map((member) => (
-                    <tr key={member.id} className="hover:bg-slate-50/70">
-                      <td className="px-5 py-4">
+                  {members.map((member, idx) => (
+                    <tr key={member.id} className="transition hover:bg-[#f8f9ff]">
+                      <td className="px-5 py-4 font-mono text-xs text-slate-400">
+                        #{String(idx + 1).padStart(2, "0")}
+                      </td>
+                      <td className="px-4 py-4">
                         <div className="flex items-center gap-3">
                           <MemberAvatar
                             src={member.avatarUrl}
@@ -599,11 +670,11 @@ export function AdminDashboard() {
                           <div className="min-w-0">
                             <Link
                               href={`/members/${member.id}`}
-                              className="font-bold text-slate-900 hover:text-blue-700 hover:underline"
+                              className="font-display font-bold text-[#0b1c30] hover:text-[#1d4ed8] hover:underline"
                             >
                               {member.name}
                             </Link>
-                            <div className="truncate text-xs text-slate-500">
+                            <div className="truncate font-mono text-xs text-slate-500">
                               {member.contacts.email}
                             </div>
                           </div>
@@ -613,11 +684,11 @@ export function AdminDashboard() {
                         <RoleBadge role={member.role} compact />
                       </td>
                       <td className="px-4 py-4">
-                        <div className="flex flex-wrap gap-1">
+                        <div className="flex flex-wrap gap-1.5">
                           {member.skills.slice(0, 3).map((s) => (
                             <span
                               key={s}
-                              className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-700"
+                              className="rounded-md bg-[#eff4ff] px-2 py-0.5 font-mono text-xs text-[#0b1c30]"
                             >
                               {s}
                             </span>
@@ -630,7 +701,7 @@ export function AdminDashboard() {
                             type="button"
                             aria-label={`Sửa ${member.name}`}
                             onClick={() => openEdit(member)}
-                            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-700"
+                            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0b1c30] transition hover:border-blue-300 hover:text-[#1d4ed8]"
                           >
                             <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Sửa</span>
@@ -639,7 +710,7 @@ export function AdminDashboard() {
                             type="button"
                             aria-label={`Xóa ${member.name}`}
                             onClick={() => setPendingDelete(member)}
-                            className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                            className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Xóa</span>
