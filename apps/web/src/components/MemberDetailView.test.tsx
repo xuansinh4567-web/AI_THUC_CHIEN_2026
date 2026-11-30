@@ -47,8 +47,9 @@ describe("MemberDetailView (#5 /members/[id])", () => {
       expect(screen.getByText(proj.title)).toBeInTheDocument();
     }
 
-    const emailLink = screen.getByRole("link", { name: new RegExp(TEAM_CONTACT_EMAIL, "i") });
-    expect(emailLink).toHaveAttribute("href", `mailto:${TEAM_CONTACT_EMAIL}`);
+    const emailLinks = screen.getAllByRole("link", { name: new RegExp(TEAM_CONTACT_EMAIL, "i") });
+    expect(emailLinks.length).toBeGreaterThan(0);
+    expect(emailLinks[0]).toHaveAttribute("href", `mailto:${TEAM_CONTACT_EMAIL}`);
 
     const backLink = screen.getByRole("link", { name: /quay lại danh sách/i });
     expect(backLink).toHaveAttribute("href", "/");

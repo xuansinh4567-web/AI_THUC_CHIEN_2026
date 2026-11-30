@@ -6,6 +6,7 @@ import {
   AlertCircle,
   ArrowLeft,
   Briefcase,
+  Code2,
   ExternalLink,
   FolderGit2,
   Mail,
@@ -47,15 +48,19 @@ export function MemberDetailView({ memberId }: { memberId: string }) {
   }, [load]);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-      <div className="mb-6">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-xs transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+          className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-4 py-2 text-sm font-semibold text-[#0b1c30] shadow-2xs transition hover:border-blue-300 hover:text-[#1d4ed8]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Quay lại danh sách</span>
         </Link>
+
+        <span className="font-mono text-xs font-semibold tracking-wider text-[#1d4ed8] uppercase">
+          [ HỒ SƠ KỸ THUẬT ]
+        </span>
       </div>
 
       {state.status === "loading" && (
@@ -82,14 +87,15 @@ export function MemberDetailView({ memberId }: { memberId: string }) {
           data-testid="member-not-found"
           className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xs sm:p-12"
         >
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#eff4ff] text-[#1d4ed8]">
             <UserX className="h-7 w-7" aria-hidden="true" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold text-slate-900">
+          <h1 className="mt-4 font-display text-2xl font-bold text-[#0b1c30]">
             404 — Không tìm thấy thành viên
           </h1>
-          <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
-            Hồ sơ với mã <code className="rounded bg-slate-100 px-1.5 py-0.5">{memberId}</code>{" "}
+          <p className="mx-auto mt-2 max-w-md text-sm text-[#434655]">
+            Hồ sơ với mã{" "}
+            <code className="rounded bg-[#eff4ff] px-1.5 py-0.5 font-mono text-xs">{memberId}</code>{" "}
             không tồn tại hoặc đã được gỡ khỏi hệ thống.
           </p>
         </div>
@@ -99,12 +105,14 @@ export function MemberDetailView({ memberId }: { memberId: string }) {
         <div
           data-testid="member-detail-error"
           role="alert"
-          className="rounded-3xl border border-rose-200 bg-rose-50/80 p-8 text-center"
+          className="rounded-3xl border border-rose-200 bg-rose-50/90 p-8 text-center"
         >
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 text-rose-700">
             <AlertCircle className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h1 className="mt-3 text-lg font-semibold text-slate-900">Không thể tải hồ sơ</h1>
+          <h1 className="mt-3 font-display text-lg font-bold text-[#0b1c30]">
+            Không thể tải hồ sơ
+          </h1>
           <p className="mt-1 text-sm text-rose-800">{state.message}</p>
           <button
             type="button"
@@ -118,138 +126,239 @@ export function MemberDetailView({ memberId }: { memberId: string }) {
       )}
 
       {state.status === "success" && (
-        <article className="min-w-0 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm">
-          {/* Header Banner */}
-          <div className="border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-blue-50/50 p-6 sm:p-8">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-              <MemberAvatar
-                src={state.member.avatarUrl}
-                name={state.member.name}
-                role={state.member.role}
-                sizeClass="h-20 w-20 text-xl"
-              />
-              <div className="min-w-0 flex-1">
-                <RoleBadge role={state.member.role} />
-                <h1 className="mt-2.5 break-words text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                  {state.member.name}
-                </h1>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base">
-                  {state.member.bio}
-                </p>
+        <div className="space-y-6">
+          {/* Header Dossier Card */}
+          <article className="min-w-0 overflow-hidden rounded-3xl border border-slate-200/85 bg-white p-6 shadow-sm sm:p-8">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
+              <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-start">
+                <MemberAvatar
+                  src={state.member.avatarUrl}
+                  name={state.member.name}
+                  role={state.member.role}
+                  sizeClass="h-20 w-20 text-2xl"
+                  showOnlineDot
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <RoleBadge role={state.member.role} />
+                    <span className="rounded bg-[#eff4ff] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#1d4ed8] uppercase">
+                      Studio Core
+                    </span>
+                  </div>
+                  <h1 className="mt-2.5 break-words font-display text-2xl font-extrabold tracking-tight text-[#0b1c30] sm:text-4xl">
+                    {state.member.name}
+                  </h1>
+                  <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#434655] sm:text-base">
+                    {state.member.bio}
+                  </p>
+                </div>
               </div>
-            </div>
 
-            {/* Contact Links */}
-            <div className="mt-6 flex flex-wrap gap-2.5">
-              <a
-                href={`mailto:${state.member.contacts.email}`}
-                className="inline-flex max-w-full items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-800"
-              >
-                <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">{state.member.contacts.email}</span>
-              </a>
-
-              {state.member.contacts.linkedin && (
+              {/* Action Buttons */}
+              <div className="flex shrink-0 flex-col gap-2.5 sm:min-w-[240px]">
                 <a
-                  href={state.member.contacts.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700"
+                  href={`mailto:${state.member.contacts.email}`}
+                  className="inline-flex max-w-full items-center justify-center gap-2 rounded-xl bg-[#1d4ed8] px-4 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0037b0]"
                 >
-                  <span>LinkedIn</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{state.member.contacts.email}</span>
                 </a>
-              )}
 
-              {state.member.contacts.github && (
-                <a
-                  href={state.member.contacts.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700"
-                >
-                  <span>GitHub</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              )}
-            </div>
-          </div>
-
-          {/* Body Content */}
-          <div className="space-y-8 p-6 sm:p-8">
-            <section aria-labelledby="skills-heading">
-              <h2 id="skills-heading" className="text-sm font-bold tracking-wider text-slate-500 uppercase">
-                Kỹ năng chuyên môn
-              </h2>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {state.member.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-800"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </section>
-
-            <section aria-labelledby="experience-heading">
-              <div className="flex items-center gap-2">
-                <Briefcase className="h-4 w-4 text-blue-700" aria-hidden="true" />
-                <h2
-                  id="experience-heading"
-                  className="text-sm font-bold tracking-wider text-slate-500 uppercase"
-                >
-                  Kinh nghiệm nổi bật
-                </h2>
-              </div>
-              <ul className="mt-3 space-y-2.5">
-                {state.member.experience.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 text-sm leading-relaxed text-slate-700 sm:text-base"
-                  >
-                    <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-blue-600" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section aria-labelledby="projects-heading">
-              <div className="flex items-center gap-2">
-                <FolderGit2 className="h-4 w-4 text-blue-700" aria-hidden="true" />
-                <h2
-                  id="projects-heading"
-                  className="text-sm font-bold tracking-wider text-slate-500 uppercase"
-                >
-                  Dự án tiêu biểu cá nhân
-                </h2>
-              </div>
-
-              {state.member.featuredProjects.length === 0 ? (
-                <p className="mt-3 text-sm text-slate-500">Chưa cập nhật dự án tiêu biểu.</p>
-              ) : (
-                <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {state.member.featuredProjects.map((project) => (
-                    <div
-                      key={project.title}
-                      className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs"
+                <div className="grid grid-cols-2 gap-2">
+                  {state.member.contacts.linkedin && (
+                    <a
+                      href={state.member.contacts.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-[#f8f9ff] px-3 py-2.5 font-mono text-xs font-semibold text-[#0b1c30] transition hover:border-blue-300 hover:text-[#1d4ed8]"
                     >
-                      <span className="inline-block rounded-lg bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
-                        {project.roleInProject}
-                      </span>
-                      <h3 className="mt-2 font-bold text-slate-900">{project.title}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                        {project.summary}
-                      </p>
-                    </div>
+                      <span>LinkedIn</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+
+                  {state.member.contacts.github && (
+                    <a
+                      href={state.member.contacts.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-[#f8f9ff] px-3 py-2.5 font-mono text-xs font-semibold text-[#0b1c30] transition hover:border-blue-300 hover:text-[#1d4ed8]"
+                    >
+                      <span>GitHub</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Metadata Strip */}
+            <div className="mt-6 grid grid-cols-1 gap-3 rounded-2xl bg-[#f8f9ff] p-4 sm:grid-cols-3">
+              <div>
+                <span className="block font-mono text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+                  Chuyên môn chính
+                </span>
+                <span className="mt-0.5 block font-display text-sm font-bold text-[#0b1c30]">
+                  Vai trò {state.member.role}
+                </span>
+              </div>
+              <div>
+                <span className="block font-mono text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+                  Số kỹ năng cốt lõi
+                </span>
+                <span className="mt-0.5 block font-display text-sm font-bold text-[#0b1c30]">
+                  {state.member.skills.length} công nghệ &amp; năng lực
+                </span>
+              </div>
+              <div>
+                <span className="block font-mono text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
+                  Trạng thái
+                </span>
+                <span className="mt-0.5 inline-flex items-center gap-1.5 font-display text-sm font-bold text-emerald-700">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  Sẵn sàng nhận dự án mới
+                </span>
+              </div>
+            </div>
+          </article>
+
+          {/* Two-Column Body */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Left Column: Skills (4 cols) */}
+            <div className="space-y-6 lg:col-span-4">
+              <section
+                aria-labelledby="skills-heading"
+                className="rounded-3xl border border-slate-200/85 bg-white p-6 shadow-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Code2 className="h-4 w-4 text-[#1d4ed8]" aria-hidden="true" />
+                    <h2 id="skills-heading" className="font-display text-base font-bold text-[#0b1c30]">
+                      Kỹ năng chuyên môn
+                    </h2>
+                  </div>
+                  <span className="font-mono text-[10px] font-semibold text-slate-400 uppercase">
+                    STACK
+                  </span>
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {state.member.skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-lg border border-slate-200/80 bg-[#eff4ff] px-3 py-1.5 font-mono text-xs font-medium text-[#0b1c30]"
+                    >
+                      {skill}
+                    </span>
                   ))}
                 </div>
-              )}
-            </section>
+              </section>
+            </div>
+
+            {/* Right Column: Experience + Featured Projects (8 cols) */}
+            <div className="space-y-6 lg:col-span-8">
+              <section
+                aria-labelledby="experience-heading"
+                className="rounded-3xl border border-slate-200/85 bg-white p-6 shadow-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <span className="block font-mono text-[10px] font-semibold tracking-wider text-[#1d4ed8] uppercase">
+                      Hành trình chuyên môn
+                    </span>
+                    <h2
+                      id="experience-heading"
+                      className="mt-0.5 flex items-center gap-2 font-display text-xl font-bold text-[#0b1c30]"
+                    >
+                      <Briefcase className="h-5 w-5 text-[#1d4ed8]" aria-hidden="true" />
+                      <span>Kinh nghiệm nổi bật</span>
+                    </h2>
+                  </div>
+                </div>
+
+                <ul className="mt-5 space-y-3 border-l-2 border-slate-200 pl-4">
+                  {state.member.experience.map((item) => (
+                    <li
+                      key={item}
+                      className="relative rounded-2xl border border-slate-100 bg-[#f8f9ff] p-4 text-sm leading-relaxed text-[#434655] sm:text-base"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-5 -left-[23px] h-3 w-3 rounded-full border-2 border-white bg-[#1d4ed8]"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section
+                aria-labelledby="projects-heading"
+                className="rounded-3xl border border-slate-200/85 bg-white p-6 shadow-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <span className="block font-mono text-[10px] font-semibold tracking-wider text-[#1d4ed8] uppercase">
+                      Showcase thực chiến
+                    </span>
+                    <h2
+                      id="projects-heading"
+                      className="mt-0.5 flex items-center gap-2 font-display text-xl font-bold text-[#0b1c30]"
+                    >
+                      <FolderGit2 className="h-5 w-5 text-[#1d4ed8]" aria-hidden="true" />
+                      <span>Dự án tiêu biểu cá nhân</span>
+                    </h2>
+                  </div>
+                  <span className="rounded bg-[#eff4ff] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#1d4ed8]">
+                    [ {String(state.member.featuredProjects.length).padStart(2, "0")} TIÊU BIỂU ]
+                  </span>
+                </div>
+
+                {state.member.featuredProjects.length === 0 ? (
+                  <p className="mt-4 text-sm text-slate-500">Chưa cập nhật dự án tiêu biểu.</p>
+                ) : (
+                  <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {state.member.featuredProjects.map((project) => (
+                      <div
+                        key={project.title}
+                        className="rounded-2xl border border-slate-200/80 bg-[#f8f9ff] p-5 transition hover:border-blue-300 hover:bg-white"
+                      >
+                        <span className="inline-block rounded-md bg-[#eff4ff] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#1d4ed8]">
+                          {project.roleInProject}
+                        </span>
+                        <h3 className="mt-2.5 font-display text-base font-bold text-[#0b1c30]">
+                          {project.title}
+                        </h3>
+                        <p className="mt-1.5 text-sm leading-relaxed text-[#434655]">
+                          {project.summary}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </div>
           </div>
-        </article>
+
+          {/* Bottom Cobalt Collaboration Banner */}
+          <div className="flex flex-col justify-between gap-5 rounded-3xl bg-[#1d4ed8] p-6 text-white shadow-md sm:p-8 lg:flex-row lg:items-center">
+            <div className="max-w-xl">
+              <span className="font-mono text-[11px] font-semibold tracking-wider text-blue-200 uppercase">
+                Kết nối kỹ thuật trực tiếp
+              </span>
+              <h2 className="mt-1 font-display text-xl font-bold sm:text-2xl">
+                Bạn muốn đồng hành cùng {state.member.name} trong dự án tiếp theo?
+              </h2>
+            </div>
+            <a
+              href={`mailto:${state.member.contacts.email}`}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 font-mono text-xs font-bold text-[#1d4ed8] shadow-xs transition hover:bg-blue-50 sm:text-sm"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              <span>{state.member.contacts.email}</span>
+            </a>
+          </div>
+        </div>
       )}
     </div>
   );
