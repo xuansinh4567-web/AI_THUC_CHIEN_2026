@@ -8,8 +8,11 @@
     "apps/*"
   ],
   "scripts": {
-    "typecheck": "tsc -b packages/contract",
-    "test": "vitest run"
+    "build:contract": "tsc -b packages/contract",
+    "typecheck": "tsc -b packages/contract apps/api",
+    "pretest": "npm run build:contract",
+    "test": "vitest run",
+    "seed": "npm run build:contract && tsc -b apps/api && npm --workspace=@team-web/api run seed"
   },
   "devDependencies": {
     "typescript": "^5.8.2",
