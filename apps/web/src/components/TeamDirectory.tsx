@@ -243,7 +243,7 @@ export function TeamDirectory() {
                     <MemberAvatar src={member.avatarUrl} name={member.name} role={member.role} />
                     <div className="min-w-0 flex-1">
                       <RoleBadge role={member.role} compact />
-                      <h3 className="mt-1.5 truncate text-lg font-bold text-slate-900">
+                      <h3 className="mt-1.5 break-words text-lg leading-snug font-bold text-slate-900">
                         {member.name}
                       </h3>
                     </div>
