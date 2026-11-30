@@ -3,8 +3,8 @@ dist/
 .next/
 next-env.d.ts
 *.tsbuildinfo
-*.sqlite
-*.db
+*.sqlite*
+*.db*
 .env
 .env.local
 coverage/
